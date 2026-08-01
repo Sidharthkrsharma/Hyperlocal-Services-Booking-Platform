@@ -1,0 +1,119 @@
+.tracking-page {
+  background-color: var(--color-bg);
+  min-height: 100vh;
+  padding: 48px 24px;
+}
+
+.tracking-card {
+  max-width: 800px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 28px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--color-border);
+  padding: 48px;
+}
+
+.tracking-title {
+  font-size: 2.25rem;
+  font-weight: 850;
+  color: var(--color-text-main);
+  margin-bottom: 40px;
+  letter-spacing: -0.03em;
+}
+
+.timeline {
+  position: relative;
+  margin-left: 20px;
+  padding-left: 36px;
+  border-left: 3px solid #E2E8F0;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.timeline-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: -48px;
+  width: 20px;
+  height: 20px;
+  border-radius: 99px;
+  background-color: #E2E8F0;
+  border: 4px solid white;
+  box-shadow: 0 0 0 2px #E2E8F0;
+  transition: all var(--transition-normal);
+}
+
+.timeline-dot.active {
+  background-color: var(--color-success);
+  box-shadow: 0 0 0 2px var(--color-success), 0 0 12px rgba(16, 185, 129, 0.4);
+}
+
+.timeline-dot.current {
+  background-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary), 0 0 12px rgba(59, 130, 246, 0.4);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+.timeline-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.timeline-label {
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  color: var(--color-text-muted);
+}
+
+.timeline-label.active {
+  color: var(--color-text-main);
+}
+
+.timeline-label.current {
+  color: var(--color-primary);
+}
+
+.timeline-desc {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.tracking-status-block {
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.status-label {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.status-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-primary);
+  text-transform: capitalize;
+}

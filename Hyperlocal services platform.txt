@@ -1,0 +1,409 @@
+ LocalFix – Hyperlocal Services Booking Platform
+
+
+1. Overall LocalFix Workflow
+
+
+                          ┌────────────────────┐
+                          │     Landing Page   │
+                          └──────────┬─────────┘
+                                     │
+             ┌───────────────────────┼────────────────────────┐
+             │                       │                        │
+             ▼                       ▼                        ▼
+      Customer Portal         Provider Portal          Admin Portal
+             │                       │                        │
+             ▼                       ▼                        ▼
+      Register/Login         Register/Login         Admin Login
+             │                       │                        │
+             ▼                       ▼                        ▼
+      Browse Services      Complete Profile          Dashboard
+             │                       │                        │
+             ▼                       ▼                        ▼
+     Search Provider      Upload Documents      Verify Providers
+             │                       │                        │
+             ▼                       ▼                        ▼
+      Provider Details    Approval Pending      Manage Categories
+             │                       │                        │
+             ▼                       ▼                        ▼
+      Book Service         Approved Provider    Manage Bookings
+             │                       │                        │
+             └───────────────┬───────┘                        │
+                             ▼                                ▼
+                     Booking Created                Reports & Analytics
+                             │
+                             ▼
+                  Provider Accept/Reject
+                             │
+                ┌────────────┴─────────────┐
+                ▼                          ▼
+           Accepted                   Rejected
+                │                          │
+                ▼                          ▼
+         Work Starts               Customer Notified
+                │
+                ▼
+          Work Completed
+                │
+                ▼
+      Customer Review & Rating
+
+
+2. Complete MVC Architecture
+
+                           CLIENTS
+────────────────────────────────────────────────────────
+
+Customer Web (React)
+Provider Web (React)
+Admin Web (React)
+
+                │
+                │ HTTP / Axios
+                ▼
+
+────────────────────────────────────────────────────────
+                    EXPRESS ROUTES
+────────────────────────────────────────────────────────
+
+Auth Routes
+Provider Routes
+Booking Routes
+Review Routes
+Category Routes
+Admin Routes
+Notification Routes
+
+                │
+                ▼
+
+────────────────────────────────────────────────────────
+                  CONTROLLERS (Business Logic)
+────────────────────────────────────────────────────────
+
+Auth Controller
+Provider Controller
+Booking Controller
+Review Controller
+Category Controller
+Admin Controller
+Notification Controller
+
+                │
+                ▼
+
+────────────────────────────────────────────────────────
+                     MODELS (MongoDB)
+────────────────────────────────────────────────────────
+
+User
+Provider
+Booking
+Category
+Review
+Notification
+
+                │
+                ▼
+
+────────────────────────────────────────────────────────
+                     MONGODB DATABASE
+────────────────────────────────────────────────────────
+
+
+
+3. Customer Workflow
+
+Customer
+
+↓
+
+Register/Login
+
+↓
+
+Browse Categories
+
+↓
+
+Search Providers
+
+↓
+
+View Provider Profile
+
+↓
+
+Book Service
+
+↓
+
+Booking Created
+
+↓
+
+Provider Accepts
+
+↓
+
+Service Starts
+
+↓
+
+Service Completed
+
+↓
+
+Payment (Future)
+
+↓
+
+Review & Rating
+
+
+4. Provider Workflow
+
+Provider
+
+↓
+
+Register
+
+↓
+
+Upload Documents
+
+↓
+
+Complete Profile
+
+↓
+
+Admin Verification
+
+↓
+
+Approved
+
+↓
+
+Dashboard
+
+↓
+
+Receive Booking
+
+↓
+
+Accept/Reject
+
+↓
+
+Work Progress
+
+↓
+
+Complete Job
+
+↓
+
+Receive Rating
+
+
+
+5. Admin Workflow
+Admin Login
+
+↓
+
+Dashboard
+
+↓
+
+Verify Providers
+
+↓
+
+Manage Categories
+
+↓
+
+Manage Customers
+
+↓
+
+Manage Providers
+
+↓
+
+Manage Bookings
+
+↓
+
+Generate Reports
+
+↓
+
+Notifications
+
+6. Booking Workflow
+
+Customer
+
+↓
+
+Create Booking
+
+↓
+
+Booking Database
+
+↓
+
+Socket Notification
+
+↓
+
+Provider
+
+↓
+
+Accept / Reject
+
+↓
+
+Customer Notification
+
+↓
+
+Accepted
+
+↓
+
+Work Started
+
+↓
+
+Completed
+
+↓
+
+Review Added
+
+
+7. Authentication Workflow
+
+Register
+
+↓
+
+User Collection
+
+↓
+
+Password Hash
+
+↓
+
+JWT Token
+
+↓
+
+Login
+
+↓
+
+Token Generated
+
+↓
+
+Frontend Stores Token
+
+↓
+
+Protected Routes
+
+↓
+
+Authorized API Access
+
+8. Database Relationships
+User
+ │
+ ├──────────────┐
+ │              │
+ ▼              ▼
+Customer     Provider
+                 │
+                 ▼
+            Category
+                 │
+                 ▼
+             Booking
+            /       \
+           ▼         ▼
+     Customer      Provider
+           │
+           ▼
+         Review
+
+9. Complete Development Roadmap
+
+Phase 1
+────────
+✔ Backend Setup
+✔ MongoDB
+✔ JWT
+✔ Authentication
+
+Phase 2
+────────
+✔ Provider Module
+✔ Category Module
+
+Phase 3
+────────
+✔ Customer Module
+✔ Search
+✔ Booking
+
+Phase 4
+────────
+✔ Provider Dashboard
+✔ Booking Management
+✔ Profile
+✔ Pricing
+
+Phase 5
+────────
+✔ Admin Dashboard
+✔ Provider Verification
+✔ Category Management
+✔ Booking Management
+
+Phase 6
+────────
+✔ Reviews
+✔ Notifications
+✔ Socket.IO
+✔ Cloudinary
+
+Phase 7
+────────
+✔ Testing
+✔ Optimization
+✔ Deployment
+
+
+
+10. Technologies
+Backend foundation (database, configuration, authentication)
+Models (User, Provider, Category, Booking, Review, Notification)
+REST APIs (routes + controllers)
+Customer Web
+Provider Web
+Admin Web
+Socket.IO for live booking updates
+Cloudinary for images/documents
+Deployment
+
