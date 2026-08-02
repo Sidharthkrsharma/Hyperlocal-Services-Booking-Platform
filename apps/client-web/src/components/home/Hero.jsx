@@ -1,6 +1,6 @@
-import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ShieldCheck } from "lucide-react";
+import { Link } from "react-router-dom";
 import "./Hero.css";
 
 const Hero = () => {
@@ -40,7 +40,7 @@ const Hero = () => {
           className="hero-image-wrapper animate-float"
         >
           <img
-            src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?q=80&w=2070&auto=format&fit=crop"
+            src="https://cdn.corenexis.com/f/iT8Djskj5b7.png"
             alt="Professional service worker"
             className="hero-image"
           />

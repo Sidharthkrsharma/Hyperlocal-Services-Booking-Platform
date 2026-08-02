@@ -1,5 +1,5 @@
+import { Mail, Phone, ShieldAlert, UserX } from "lucide-react";
 import { useEffect, useState } from "react";
-import { UserX, ShieldAlert, Phone, Mail, Award } from "lucide-react";
 import toast from "react-hot-toast";
 import AdminLayout from "../../components/layout/AdminLayout";
 import API from "../../services/axios";
@@ -100,7 +100,7 @@ const Users = () => {
                 <img
                   src={
                     user.profileImage ||
-                    "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&auto=format&fit=crop"
+                    "https://cdn.corenexis.com/f/jpfMonXnoag.png"
                   }
                   alt="User"
                   className="admin-avatar"

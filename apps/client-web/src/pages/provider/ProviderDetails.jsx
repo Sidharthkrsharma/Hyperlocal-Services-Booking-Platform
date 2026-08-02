@@ -1,6 +1,18 @@
+import {
+  ArrowLeft,
+  Award,
+  Briefcase,
+  Calendar,
+  Globe,
+  Mail,
+  MapPin,
+  Phone,
+  ShieldCheck,
+  Sparkles,
+  Star
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Star, Briefcase, ShieldCheck, Globe, CheckCircle } from "lucide-react";
 import Navbar from "../../components/layout/Navbar";
 import Reviews from "../../components/provider/Reviews";
 import API from "../../services/axios";
@@ -34,233 +46,287 @@ const ProviderDetails = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex justify-center items-center" style={{ backgroundColor: 'var(--color-bg)' }}>
-        <h2 className="text-3xl font-bold text-gray-700 animate-pulse">
-          Loading Profile...
-        </h2>
+      <div className="provider-details-wrapper">
+        <Navbar />
+        <div className="details-loading-state">
+          <div className="loading-spinner" />
+          <p>Loading professional profile...</p>
+        </div>
       </div>
     );
   }
 
   if (!provider) {
     return (
-      <div className="min-h-screen flex flex-col justify-center items-center gap-4" style={{ backgroundColor: 'var(--color-bg)' }}>
-        <h2 className="text-3xl font-bold text-gray-850">Provider Not Found</h2>
-        <Link to="/" className="btn-primary">
-          Return to home
-        </Link>
+      <div className="provider-details-wrapper">
+        <Navbar />
+        <div className="details-error-card">
+          <h2>Professional Not Found</h2>
+          <p>The profile you are trying to view doesn't exist or was removed.</p>
+          <Link to="/providers" className="btn-primary-link">
+            <ArrowLeft size={16} /> Return to Specialists
+          </Link>
+        </div>
       </div>
     );
   }
 
+  const profileImgUrl =
+    provider.profileImage?.url ||
+    provider.profileImage ||
+    "https://cdn.corenexis.com/f/xzpJ84BGgnb.png";
+
   return (
-    <>
+    <div className="provider-details-wrapper">
       <Navbar />
 
-      <div className="details-page">
-        <div className="details-container">
-          <div className="details-card">
-            {/* COVER IMAGE */}
-            <img
-              src={
-                provider.profileImage?.url ||
-                provider.profileImage ||
-                "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1200&auto=format&fit=crop"
-              }
-              alt="Provider"
-              className="details-cover"
-            />
+      <main className="details-container">
+        {/* Top Back Navigation */}
+        <div className="details-top-nav">
+          <Link to="/providers" className="back-link">
+            <ArrowLeft size={16} /> Back to Professionals
+          </Link>
+        </div>
 
-            <div className="details-content">
-              <div className="details-layout">
-                {/* LEFT COLUMN */}
-                <div className="details-main">
-                  {/* NAME & BADGES */}
-                  <div className="details-header">
-                    <div className="details-badges">
-                      {provider.isFeatured && (
-                        <span className="badge-featured">Featured</span>
-                      )}
-                      {provider.isVerified && (
-                        <span className="badge-verified">Verified</span>
-                      )}
-                    </div>
-                    <h1 className="details-title">{provider.user?.name}</h1>
-                    <p className="details-category">{provider.serviceCategory?.name}</p>
-                  </div>
+        {/* Profile Card Container */}
+        <div className="details-main-card">
+          {/* COVER & AVATAR HERO HEADER */}
+          <div className="hero-header-banner">
+            <div className="cover-image-container">
+              <img
+                src={profileImgUrl}
+                alt={provider.user?.name || "Provider Cover"}
+                className="cover-bg-image"
+              />
+              <div className="cover-overlay-gradient" />
+            </div>
 
-                  {/* STATS */}
-                  <div className="details-stats-bar">
-                    <span className="stat-pill stat-pill-star">
-                      <Star size={18} fill="#D97706" color="#D97706" /> {provider.rating || "New"}
-                    </span>
-
-                    <span className="stat-pill stat-pill-jobs">
-                      <Briefcase size={18} /> {provider.completedJobs || 0} Jobs Completed
-                    </span>
-
-                    <span className="stat-pill stat-pill-badge">
-                      <ShieldCheck size={18} /> Verified Professional
-                    </span>
-                  </div>
-
-                  {/* ABOUT */}
-                  <div style={{ marginTop: '40px' }}>
-                    <h2 className="details-section-title">About</h2>
-                    <p className="details-about-text">{provider.description || "Experienced provider offering professional quality and quick completion times."}</p>
-                  </div>
-
-                  {/* SKILLS */}
-                  {provider.skills?.length > 0 && (
-                    <div style={{ marginTop: '40px' }}>
-                      <h2 className="details-section-title">Skills</h2>
-                      <div className="pill-grid">
-                        {provider.skills.map((skill, index) => (
-                          <span key={index} className="details-pill">
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* LANGUAGES */}
-                  {provider.languages?.length > 0 && (
-                    <div style={{ marginTop: '40px' }}>
-                      <h2 className="details-section-title">Languages</h2>
-                      <div className="pill-grid">
-                        {provider.languages.map((language, index) => (
-                          <span key={index} className="details-pill details-pill-blue">
-                            <Globe size={16} style={{ display: 'inline-block', marginRight: '6px', verticalAlign: 'text-bottom' }} />
-                            {language}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* PRICING */}
-                  <div style={{ marginTop: '40px' }}>
-                    <h2 className="details-section-title">Pricing & Rates</h2>
-                    <div className="pricing-grid">
-                      <div className="pricing-card">
-                        <span className="pricing-label">Visiting Charge</span>
-                        <span className="pricing-value">₹{provider.pricing?.visitingCharge || 0}</span>
-                      </div>
-                      <div className="pricing-card">
-                        <span className="pricing-label">Minimum Charge</span>
-                        <span className="pricing-value">₹{provider.pricing?.minimumCharge || 0}</span>
-                      </div>
-                      <div className="pricing-card">
-                        <span className="pricing-label">Hourly Rate</span>
-                        <span className="pricing-value">₹{provider.pricing?.hourlyRate || 0}</span>
-                      </div>
-                      <div className="pricing-card">
-                        <span className="pricing-label">Emergency Charge</span>
-                        <span className="pricing-value">₹{provider.pricing?.emergencyCharge || 0}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* CONTACT & LOCATION */}
-                  <div style={{ marginTop: '40px' }}>
-                    <h2 className="details-section-title">Contact & Location</h2>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', background: 'var(--color-bg-secondary)', padding: '24px', borderRadius: '12px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(99, 102, 241, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-primary)' }}>
-                          <Globe size={18} />
-                        </div>
-                        <div>
-                          <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginBottom: '2px' }}>Address</p>
-                          <p style={{ fontWeight: 500, color: 'var(--color-text-main)' }}>{provider.address || "No address provided"}</p>
-                        </div>
-                      </div>
-
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(99, 102, 241, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-primary)' }}>
-                          <Globe size={18} />
-                        </div>
-                        <div>
-                          <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginBottom: '2px' }}>Email</p>
-                          <p style={{ fontWeight: 500, color: 'var(--color-text-main)' }}>{provider.user?.email || "Hidden"}</p>
-                        </div>
-                      </div>
-                      
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(99, 102, 241, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-primary)' }}>
-                          <Globe size={18} />
-                        </div>
-                        <div>
-                          <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginBottom: '2px' }}>Phone</p>
-                          <p style={{ fontWeight: 500, color: 'var(--color-text-main)' }}>{provider.user?.phone || "Hidden"}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* RIGHT SIDEBAR */}
-                <div className="details-sidebar">
-                  <div className="booking-box">
-                    <h2 className="details-section-title" style={{ marginBottom: '24px' }}>Book Service</h2>
-
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                      <div className="booking-info-row">
-                        <span className="booking-info-label">Experience</span>
-                        <span className="booking-info-value">{provider.experience || 0} Years</span>
-                      </div>
-
-                      <div className="booking-info-row">
-                        <span className="booking-info-label">Availability</span>
-                        <span
-                          className="booking-info-value"
-                          style={{ color: provider.isAvailable ? "var(--color-success)" : "var(--color-danger)" }}
-                        >
-                          {provider.isAvailable ? "Available" : "Unavailable"}
-                        </span>
-                      </div>
-
-                      <div className="booking-info-row">
-                        <span className="booking-info-label">Service Radius</span>
-                        <span className="booking-info-value">{provider.serviceRadius || 10} KM</span>
-                      </div>
-                    </div>
-
-                    <Link to={`/booking/${provider._id}`} className="booking-btn">
-                      Book Professional
-                    </Link>
-                  </div>
-                </div>
+            <div className="header-info-content">
+              <div className="avatar-wrapper">
+                <img
+                  src={profileImgUrl}
+                  alt={provider.user?.name}
+                  className="avatar-image"
+                />
               </div>
 
-              {/* PORTFOLIO */}
-              {provider.portfolioImages?.length > 0 && (
-                <div style={{ marginTop: '64px', borderTop: '1px solid var(--color-border)', paddingTop: '40px' }}>
-                  <h2 className="details-section-title">Work Portfolio</h2>
-                  <div className="portfolio-grid">
-                    {provider.portfolioImages.map((image) => (
-                      <div key={image._id} className="portfolio-card">
-                        <img
-                          src={image.url}
-                          alt={image.title}
-                          className="portfolio-img"
-                        />
-                        <div className="portfolio-title">{image.title}</div>
-                      </div>
-                    ))}
-                  </div>
+              <div className="header-text-group">
+                <div className="details-badges">
+                  {provider.isFeatured && (
+                    <span className="badge-featured">
+                      <Sparkles size={12} /> Featured
+                    </span>
+                  )}
+                  {provider.isVerified && (
+                    <span className="badge-verified">
+                      <ShieldCheck size={12} /> Verified Pro
+                    </span>
+                  )}
                 </div>
-              )}
 
-              {/* REVIEWS */}
-              <div style={{ marginTop: '64px', borderTop: '1px solid var(--color-border)', paddingTop: '40px' }}>
-                <Reviews reviews={reviews} />
+                <h1 className="details-title">{provider.user?.name}</h1>
+                <p className="details-category">{provider.serviceCategory?.name || "General Specialist"}</p>
               </div>
             </div>
           </div>
+
+          {/* STATS BAR */}
+          <div className="details-stats-bar">
+            <div className="stat-pill stat-pill-star">
+              <Star size={18} fill="#f59e0b" color="#f59e0b" />
+              <span className="stat-text">
+                <strong>{provider.rating || "New"}</strong> Rating
+              </span>
+            </div>
+
+            <div className="stat-pill stat-pill-jobs">
+              <Briefcase size={18} />
+              <span className="stat-text">
+                <strong>{provider.completedJobs || 0}</strong> Jobs Completed
+              </span>
+            </div>
+
+            <div className="stat-pill stat-pill-exp">
+              <Award size={18} />
+              <span className="stat-text">
+                <strong>{provider.experience || 0} Years</strong> Experience
+              </span>
+            </div>
+          </div>
+
+          {/* MAIN CONTENT & SIDEBAR LAYOUT */}
+          <div className="details-content-body">
+            <div className="details-grid-layout">
+              
+              {/* LEFT COLUMN: ABOUT, SKILLS, PRICING, CONTACT */}
+              <div className="details-left-column">
+                
+                {/* ABOUT */}
+                <section className="details-section-card">
+                  <h2 className="details-section-title">About Specialist</h2>
+                  <p className="details-about-text">
+                    {provider.description || "Experienced provider offering professional quality and quick completion times for all your home repair and maintenance needs."}
+                  </p>
+                </section>
+
+                {/* SKILLS */}
+                {provider.skills?.length > 0 && (
+                  <section className="details-section-card">
+                    <h2 className="details-section-title">Core Skills</h2>
+                    <div className="pill-grid">
+                      {provider.skills.map((skill, index) => (
+                        <span key={index} className="details-pill">
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {/* LANGUAGES */}
+                {provider.languages?.length > 0 && (
+                  <section className="details-section-card">
+                    <h2 className="details-section-title">Languages Spoken</h2>
+                    <div className="pill-grid">
+                      {provider.languages.map((language, index) => (
+                        <span key={index} className="details-pill details-pill-blue">
+                          <Globe size={14} />
+                          {language}
+                        </span>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {/* PRICING */}
+                <section className="details-section-card">
+                  <h2 className="details-section-title">Pricing & Service Rates</h2>
+                  <div className="pricing-cards-grid">
+                    <div className="pricing-card">
+                      <span className="pricing-label">Visiting Charge</span>
+                      <span className="pricing-value">₹{provider.pricing?.visitingCharge || 0}</span>
+                    </div>
+                    <div className="pricing-card">
+                      <span className="pricing-label">Minimum Charge</span>
+                      <span className="pricing-value">₹{provider.pricing?.minimumCharge || 0}</span>
+                    </div>
+                    <div className="pricing-card">
+                      <span className="pricing-label">Hourly Rate</span>
+                      <span className="pricing-value">₹{provider.pricing?.hourlyRate || 0}</span>
+                    </div>
+                    <div className="pricing-card">
+                      <span className="pricing-label">Emergency Charge</span>
+                      <span className="pricing-value">₹{provider.pricing?.emergencyCharge || 0}</span>
+                    </div>
+                  </div>
+                </section>
+
+                {/* CONTACT & LOCATION */}
+                <section className="details-section-card">
+                  <h2 className="details-section-title">Contact & Location</h2>
+                  <div className="contact-info-list">
+                    <div className="contact-info-item">
+                      <div className="contact-icon-wrapper">
+                        <MapPin size={18} />
+                      </div>
+                      <div>
+                        <span className="contact-sublabel">Service Address</span>
+                        <p className="contact-main-text">{provider.address || "Location specified upon booking"}</p>
+                      </div>
+                    </div>
+
+                    <div className="contact-info-item">
+                      <div className="contact-icon-wrapper">
+                        <Mail size={18} />
+                      </div>
+                      <div>
+                        <span className="contact-sublabel">Email Address</span>
+                        <p className="contact-main-text">{provider.user?.email || "Protected/Hidden"}</p>
+                      </div>
+                    </div>
+
+                    <div className="contact-info-item">
+                      <div className="contact-icon-wrapper">
+                        <Phone size={18} />
+                      </div>
+                      <div>
+                        <span className="contact-sublabel">Phone Number</span>
+                        <p className="contact-main-text">{provider.user?.phone || "Protected/Hidden"}</p>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+              </div>
+
+              {/* RIGHT SIDEBAR: BOOKING CARD */}
+              <aside className="details-right-sidebar">
+                <div className="booking-sticky-card">
+                  <h2 className="booking-sidebar-title">Book Service</h2>
+
+                  <div className="booking-info-stack">
+                    <div className="booking-info-row">
+                      <span className="booking-info-label">Experience</span>
+                      <span className="booking-info-value">{provider.experience || 0} Years</span>
+                    </div>
+
+                    <div className="booking-info-row">
+                      <span className="booking-info-label">Status</span>
+                      <span className="booking-info-value availability-status">
+                        <span className={`status-dot ${provider.isAvailable ? "available" : "unavailable"}`} />
+                        {provider.isAvailable ? "Available Now" : "Currently Unavailable"}
+                      </span>
+                    </div>
+
+                    <div className="booking-info-row">
+                      <span className="booking-info-label">Service Radius</span>
+                      <span className="booking-info-value">{provider.serviceRadius || 10} KM</span>
+                    </div>
+                  </div>
+
+                  <Link 
+                    to={`/booking/${provider._id}`} 
+                    className={`btn-book-action ${!provider.isAvailable ? "disabled" : ""}`}
+                  >
+                    <Calendar size={18} /> Book Professional
+                  </Link>
+
+                  <p className="booking-guarantee-note">
+                    <ShieldCheck size={14} /> Backed by LocalFix Service Guarantee
+                  </p>
+                </div>
+              </aside>
+
+            </div>
+
+            {/* PORTFOLIO SECTION */}
+            {provider.portfolioImages?.length > 0 && (
+              <section className="portfolio-section">
+                <h2 className="details-section-title">Work Portfolio</h2>
+                <div className="portfolio-grid">
+                  {provider.portfolioImages.map((image) => (
+                    <div key={image._id} className="portfolio-card">
+                      <img
+                        src={image.url}
+                        alt={image.title || "Portfolio work"}
+                        className="portfolio-img"
+                      />
+                      <div className="portfolio-title-overlay">{image.title || "Work Sample"}</div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* REVIEWS SECTION */}
+            <section className="reviews-section">
+              <Reviews reviews={reviews} />
+            </section>
+
+          </div>
         </div>
-      </div>
-    </>
+      </main>
+    </div>
   );
 };
 

@@ -1,8 +1,8 @@
+import { Check, Shield, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Check, X, Shield, Award, Calendar } from "lucide-react";
 import toast from "react-hot-toast";
-import API from "../../services/axios";
 import AdminLayout from "../../components/layout/AdminLayout";
+import API from "../../services/axios";
 import "../admin-views.css";
 
 const Providers = () => {
@@ -66,7 +66,7 @@ const Providers = () => {
                 <img
                   src={
                     provider.profileImage ||
-                    "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=150&auto=format&fit=crop"
+                    "https://cdn.corenexis.com/f/jpfMonXnoag.png"
                   }
                   alt="Provider"
                   className="admin-avatar"

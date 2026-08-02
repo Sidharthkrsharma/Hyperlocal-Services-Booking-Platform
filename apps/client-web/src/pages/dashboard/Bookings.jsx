@@ -1,15 +1,42 @@
+import {
+  AlertCircle,
+  ArrowRight,
+  Calendar,
+  Clock,
+  FileText,
+  MapPin,
+  Navigation,
+  PlusCircle,
+  User
+} from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
-import { Calendar, MapPin, User, FileText, AlertTriangle } from "lucide-react";
+import { Link } from "react-router-dom";
 import Navbar from "../../components/layout/Navbar";
 import API from "../../services/axios";
 import socket from "../../services/socket";
 import "./Dashboard.css";
 
+const getStatusBadgeClass = (status) => {
+  switch (status) {
+    case "completed":
+      return "status-badge status-completed";
+    case "cancelled":
+      return "status-badge status-cancelled";
+    case "in_progress":
+      return "status-badge status-in-progress";
+    case "on_the_way":
+    case "accepted":
+      return "status-badge status-active";
+    default:
+      return "status-badge status-pending";
+  }
+};
+
 const Bookings = () => {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [activeFilter, setActiveFilter] = useState("all");
 
   useEffect(() => {
     fetchBookings();
@@ -33,13 +60,16 @@ const Bookings = () => {
       const { data } = await API.get("/bookings/customer");
       setBookings(data.bookings || []);
     } catch (error) {
-      console.log(error);
+      console.error("Error fetching bookings:", error);
+      toast.error("Failed to load your bookings");
     } finally {
       setLoading(false);
     }
   };
 
   const cancelBooking = async (id) => {
+    if (!window.confirm("Are you sure you want to cancel this booking?")) return;
+
     try {
       await API.put(`/bookings/${id}/status`, {
         status: "cancelled",
@@ -51,139 +81,161 @@ const Bookings = () => {
     }
   };
 
+  const formatDate = (dateStr) => {
+    if (!dateStr) return "N/A";
+    const d = new Date(dateStr);
+    return `${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} at ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+  };
+
+  // Filter Logic
+  const filteredBookings = bookings.filter((booking) => {
+    if (activeFilter === "active") {
+      return ["pending", "accepted", "on_the_way", "in_progress"].includes(booking.status);
+    }
+    if (activeFilter === "completed") return booking.status === "completed";
+    if (activeFilter === "cancelled") return booking.status === "cancelled";
+    return true;
+  });
+
   return (
-    <>
+    <div className="dashboard-page-wrapper">
       <Navbar />
 
-      <div className="dashboard-container">
-        <div className="dashboard-header animate-slide-up">
-          <h1 className="dashboard-title">My Bookings</h1>
+      <main className="dashboard-container">
+        {/* Header Section */}
+        <header className="dashboard-header animate-slide-up">
+          <div>
+            <h1 className="dashboard-title">My Service Bookings</h1>
+            <p className="dashboard-subtitle">Track, manage, and view your service dispatch history</p>
+          </div>
 
           <div className="dashboard-stat-box">
-            Total Bookings:
+            <span className="stat-box-label">Total Bookings</span>
             <span className="dashboard-stat-value">{bookings.length}</span>
           </div>
+        </header>
+
+        {/* Filter Tabs */}
+        <div className="filter-tabs-bar animate-slide-up" style={{ animationDelay: "0.05s" }}>
+          {["all", "active", "completed", "cancelled"].map((filter) => (
+            <button
+              key={filter}
+              onClick={() => setActiveFilter(filter)}
+              className={`filter-tab-btn ${activeFilter === filter ? "active" : ""}`}
+              type="button"
+            >
+              {filter.charAt(0).toUpperCase() + filter.slice(1)}
+            </button>
+          ))}
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
+        {/* Booking Items List */}
+        <div className="booking-list-wrapper">
           {loading ? (
-            <div style={{ textAlign: 'center', padding: '48px', color: 'var(--color-text-muted)' }}>
-              Loading bookings list...
+            <div className="loading-state-card">
+              <div className="loading-spinner" />
+              <p>Fetching your booking records...</p>
             </div>
-          ) : bookings.length > 0 ? (
-            bookings.map((booking, index) => (
-              <div
+          ) : filteredBookings.length > 0 ? (
+            filteredBookings.map((booking, index) => (
+              <article
                 key={booking._id}
-                className="dashboard-card animate-slide-up"
-                style={{ animationDelay: `${index * 0.1}s` }}
+                className="customer-booking-card animate-slide-up"
+                style={{ animationDelay: `${index * 0.06}s` }}
               >
-                <div className="booking-item-layout">
-                  {/* LEFT INFO PANEL */}
-                  <div className="booking-main">
-                    <h2 className="booking-title">
-                      {booking?.category?.name || "General Service Request"}
-                    </h2>
+                <div className="booking-card-body">
+                  
+                  {/* MAIN INFO SECTION */}
+                  <div className="booking-info-section">
+                    <div className="booking-card-top">
+                      <span className="booking-id-text">REF: {booking._id}</span>
+                      <h2 className="service-category-name">
+                        {booking?.category?.name || "General Service Request"}
+                      </h2>
+                    </div>
 
-                    <div className="booking-details-grid">
-                      <div className="booking-detail-row">
-                        <span className="booking-detail-label">
-                          <User size={14} style={{ display: 'inline', marginRight: '4px', verticalAlign: 'text-top' }} /> Professional
+                    <div className="customer-details-grid">
+                      <div className="grid-item">
+                        <span className="item-label">
+                          <User size={14} /> Assigned Professional
                         </span>
-                        <span className="booking-detail-val">
-                          {booking?.provider?.user?.name || "Assigning Tech..."}
+                        <span className="item-value highlight-pro">
+                          {booking?.provider?.user?.name || "Assigning Specialist..."}
                         </span>
                       </div>
 
-                      <div className="booking-detail-row">
-                        <span className="booking-detail-label">
-                          <Calendar size={14} style={{ display: 'inline', marginRight: '4px', verticalAlign: 'text-top' }} /> Booking Date
+                      <div className="grid-item">
+                        <span className="item-label">
+                          <Calendar size={14} /> Booking Time
                         </span>
-                        <span className="booking-detail-val">
-                          {new Date(booking.bookingDate).toLocaleString()}
-                        </span>
+                        <span className="item-value">{formatDate(booking.bookingDate)}</span>
                       </div>
 
-                      <div className="booking-detail-row" style={{ gridColumn: 'span 2' }}>
-                        <span className="booking-detail-label">
-                          <MapPin size={14} style={{ display: 'inline', marginRight: '4px', verticalAlign: 'text-top' }} /> Service Location
+                      <div className="grid-item full-span">
+                        <span className="item-label">
+                          <MapPin size={14} /> Service Location
                         </span>
-                        <span className="booking-detail-val">
-                          {booking.serviceAddress}
-                        </span>
+                        <span className="item-value">{booking.serviceAddress || "Address not provided"}</span>
                       </div>
                     </div>
 
-                    <div className="booking-problem-box">
-                      <span className="booking-detail-label">
-                        <FileText size={14} style={{ display: 'inline', marginRight: '4px', verticalAlign: 'text-top' }} /> Problem Description
+                    {/* Problem Description */}
+                    <div className="issue-description-box">
+                      <span className="item-label">
+                        <FileText size={14} /> Description
                       </span>
-                      <p style={{ color: '#475569', fontSize: '0.95rem', marginTop: '6px', lineHeight: '1.6' }}>
-                        {booking.problemDescription || "No additional description details provided."}
+                      <p className="issue-text">
+                        {booking.problemDescription || "No additional problem description provided."}
                       </p>
                     </div>
                   </div>
 
-                  {/* RIGHT ACTION PANEL */}
-                  <div className="booking-sidebar">
-                    <div className="status-box">
-                      <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '16px' }}>Status Log</h3>
-                      
-                      <div className="status-badge-container">
-                        <span
-                          className={`badge ${
-                            booking.status === "completed"
-                              ? "badge-success"
-                              : booking.status === "cancelled"
-                              ? "badge-danger"
-                              : booking.status === "in_progress"
-                              ? "badge-primary"
-                              : "badge-warning"
-                          }`}
-                        >
-                          {booking.status.replaceAll("_", " ")}
-                        </span>
-                      </div>
+                  {/* ACTION SIDEBAR */}
+                  <div className="booking-action-sidebar">
+                    <div className="sidebar-status-header">
+                      <span className="sidebar-label">Status</span>
+                      <span className={getStatusBadgeClass(booking.status)}>
+                        {booking.status ? booking.status.replaceAll("_", " ") : "pending"}
+                      </span>
+                    </div>
 
-                      <div className="btn-group">
-                        <Link
-                          to={`/booking-tracking/${booking._id}`}
-                          className="btn-primary"
-                          style={{ textAlign: 'center', display: 'block' }}
-                        >
-                          Track Progress
-                        </Link>
+                    <div className="sidebar-btn-group">
+                      <Link
+                        to={`/booking-tracking/${booking._id}`}
+                        className="btn-track-progress"
+                      >
+                        <Navigation size={15} />
+                        <span>Track Progress</span>
+                        <ArrowRight size={14} className="arrow-icon" />
+                      </Link>
+                    </div>
 
-                        {booking.status !== "completed" && booking.status !== "cancelled" && (
-                          <button
-                            onClick={() => cancelBooking(booking._id)}
-                            className="btn-danger-outline"
-                          >
-                            Cancel Request
-                          </button>
-                        )}
-                      </div>
-
-                      <div style={{ marginTop: '24px', fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>
-                        <span style={{ fontWeight: 600 }}>Booking ID:</span>
-                        <p style={{ fontFamily: 'monospace', wordBreak: 'break-all', marginTop: '4px' }}>{booking._id}</p>
-                      </div>
+                    <div className="created-at-footer">
+                      <Clock size={12} />
+                      Requested on {new Date(booking.createdAt).toLocaleDateString()}
                     </div>
                   </div>
+
                 </div>
-              </div>
+              </article>
             ))
           ) : (
-            <div className="dashboard-card" style={{ textAlign: 'center', padding: '64px 32px' }}>
-              <AlertTriangle size={48} color="var(--color-text-muted)" style={{ margin: '0 auto 16px auto' }} />
-              <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--color-text-muted)' }}>No Bookings Yet</h2>
-              <p style={{ color: 'var(--color-text-muted)', marginTop: '8px' }}>
-                You haven't requested any service bookings yet.
+            <div className="empty-state-card animate-slide-up">
+              <AlertCircle size={44} className="empty-icon" />
+              <h3>No Bookings Found</h3>
+              <p>
+                {activeFilter === "all"
+                  ? "You haven't placed any service booking requests yet."
+                  : `No bookings found matching the "${activeFilter}" filter.`}
               </p>
+              <Link to="/services" className="btn-book-now">
+                <PlusCircle size={16} /> Book a Service
+              </Link>
             </div>
           )}
         </div>
-      </div>
-    </>
+      </main>
+    </div>
   );
 };
 

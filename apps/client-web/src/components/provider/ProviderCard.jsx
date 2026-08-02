@@ -1,5 +1,5 @@
+import { Star } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Star, MapPin } from "lucide-react";
 import "./ProviderCard.css";
 
 const ProviderCard = ({ provider }) => {
@@ -7,7 +7,7 @@ const ProviderCard = ({ provider }) => {
     <div className="provider-card">
       <div style={{overflow: 'hidden'}}>
         <img
-          src={provider?.profileImage?.url || provider?.profileImage || "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=600&auto=format&fit=crop"}
+          src={provider?.profileImage?.url || provider?.profileImage || "https://cdn.corenexis.com/f/xzpJ84BGgnb.png"}
           alt="Provider"
           className="provider-img"
         />

@@ -1,8 +1,27 @@
+import {
+  Bell,
+  CheckCheck,
+  CheckCircle2,
+  Clock,
+  ShieldAlert,
+  Truck
+} from "lucide-react";
 import { useEffect, useState } from "react";
-import { Bell, AlertCircle } from "lucide-react";
 import Navbar from "../../components/layout/Navbar";
 import API from "../../services/axios";
 import "./Dashboard.css";
+
+// Helper to render contextual icons based on notification type/status
+const getNotificationIcon = (type, title = "") => {
+  const text = (type || title).toLowerCase();
+
+  if (text.includes("cancel")) return <ShieldAlert size={20} className="icon-cancelled" />;
+  if (text.includes("complete")) return <CheckCircle2 size={20} className="icon-completed" />;
+  if (text.includes("way") || text.includes("dispatch")) return <Truck size={20} className="icon-active" />;
+  if (text.includes("accept") || text.includes("assign")) return <CheckCircle2 size={20} className="icon-active" />;
+  
+  return <Bell size={20} className="icon-default" />;
+};
 
 const Notifications = () => {
   const [notifications, setNotifications] = useState([]);
@@ -18,52 +37,109 @@ const Notifications = () => {
       const { data } = await API.get("/notifications");
       setNotifications(data.notifications || []);
     } catch (error) {
-      console.log(error);
+      console.error("Error fetching notifications:", error);
     } finally {
       setLoading(false);
     }
   };
 
+  const markAllAsRead = async () => {
+    try {
+      await API.put("/notifications/read-all");
+      setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    } catch (error) {
+      // Local fallback state update
+      setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    }
+  };
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
+
+  const formatTimestamp = (dateStr) => {
+    if (!dateStr) return "Just now";
+    const d = new Date(dateStr);
+    return d.toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
   return (
-    <>
+    <div className="dashboard-page-wrapper">
       <Navbar />
 
-      <div className="dashboard-container">
-        <h1 className="dashboard-title" style={{ marginBottom: '40px' }}>Notifications</h1>
+      <main className="dashboard-container">
+        {/* Header Section */}
+        <header className="notifications-header animate-slide-up">
+          <div>
+            <h1 className="dashboard-title">Notifications & Alerts</h1>
+            <p className="dashboard-subtitle">Stay updated on your booking status and service dispatch</p>
+          </div>
 
+          {notifications.length > 0 && (
+            <div className="notifications-header-actions">
+              <span className="unread-count-badge">
+                {unreadCount} Unread
+              </span>
+              {unreadCount > 0 && (
+                <button 
+                  onClick={markAllAsRead} 
+                  className="btn-mark-read"
+                  type="button"
+                >
+                  <CheckCheck size={16} /> Mark all read
+                </button>
+              )}
+            </div>
+          )}
+        </header>
+
+        {/* Notifications List */}
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '48px', color: 'var(--color-text-muted)' }}>
-            Loading notifications list...
+          <div className="loading-state-card">
+            <div className="loading-spinner" />
+            <p>Fetching your system alerts...</p>
           </div>
         ) : notifications.length > 0 ? (
-          <div className="notifications-grid">
+          <div className="notifications-feed-grid">
             {notifications.map((item, index) => (
-              <div
-                key={item._id}
-                className="notification-card animate-slide-up"
-                style={{ animationDelay: `${index * 0.08}s` }}
+              <article
+                key={item._id || index}
+                className={`notification-item-card animate-slide-up ${!item.read ? "unread" : ""}`}
+                style={{ animationDelay: `${index * 0.05}s` }}
               >
-                <div className="notification-icon-wrapper">
-                  <Bell size={20} />
+                {!item.read && <span className="unread-pulse-dot" />}
+
+                <div className="notification-icon-container">
+                  {getNotificationIcon(item.type, item.title)}
                 </div>
-                <div className="notification-content">
-                  <h2 className="notification-title">{item.title}</h2>
-                  <p className="notification-desc">{item.message}</p>
+
+                <div className="notification-main-content">
+                  <div className="notification-meta-header">
+                    <h2 className="notification-item-title">{item.title}</h2>
+                    <span className="notification-time font-mono">
+                      <Clock size={12} /> {formatTimestamp(item.createdAt)}
+                    </span>
+                  </div>
+
+                  <p className="notification-item-desc">{item.message}</p>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         ) : (
-          <div className="dashboard-card" style={{ textAlign: 'center', padding: '64px 32px' }}>
-            <AlertCircle size={48} color="var(--color-text-muted)" style={{ margin: '0 auto 16px auto' }} />
-            <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--color-text-muted)' }}>Inbox Empty</h2>
-            <p style={{ color: 'var(--color-text-muted)', marginTop: '8px' }}>
-              You don't have any push notifications or system alerts at this time.
-            </p>
+          <div className="empty-notifications-card animate-slide-up">
+            <div className="empty-icon-circle">
+              <Bell size={32} />
+            </div>
+            <h3>Your Inbox is Empty</h3>
+            <p>You don't have any push notifications or systemic dispatch updates right now.</p>
           </div>
         )}
-      </div>
-    </>
+      </main>
+    </div>
   );
 };
 

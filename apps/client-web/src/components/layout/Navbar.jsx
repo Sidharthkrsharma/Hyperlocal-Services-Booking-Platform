@@ -23,10 +23,10 @@ const Navbar = () => {
         <Link to="/providers" className="navbar-link">
           Providers
         </Link>
-        <a href="http://localhost:5174" className="navbar-link" target="_blank" rel="noopener noreferrer">
+        <a href="http://localhost:5173" className="navbar-link" target="_blank" rel="noopener noreferrer">
           Provider Portal
         </a>
-        <a href="http://localhost:5173" className="navbar-link" target="_blank" rel="noopener noreferrer">
+        <a href="http://localhost:5175" className="navbar-link" target="_blank" rel="noopener noreferrer">
           Admin Portal
         </a>
         
