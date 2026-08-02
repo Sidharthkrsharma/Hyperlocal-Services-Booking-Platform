@@ -204,19 +204,19 @@ const ProviderDetails = () => {
                   <div className="pricing-cards-grid">
                     <div className="pricing-card">
                       <span className="pricing-label">Visiting Charge</span>
-                      <span className="pricing-value">₹{provider.pricing?.visitingCharge || 0}</span>
+                      <span className="pricing-value">₹{provider.pricing?.visitingCharge || 100}</span>
                     </div>
                     <div className="pricing-card">
                       <span className="pricing-label">Minimum Charge</span>
-                      <span className="pricing-value">₹{provider.pricing?.minimumCharge || 0}</span>
+                      <span className="pricing-value">₹{provider.pricing?.minimumCharge || 50}</span>
                     </div>
                     <div className="pricing-card">
                       <span className="pricing-label">Hourly Rate</span>
-                      <span className="pricing-value">₹{provider.pricing?.hourlyRate || 0}</span>
+                      <span className="pricing-value">₹{provider.pricing?.hourlyRate || 70}</span>
                     </div>
                     <div className="pricing-card">
                       <span className="pricing-label">Emergency Charge</span>
-                      <span className="pricing-value">₹{provider.pricing?.emergencyCharge || 0}</span>
+                      <span className="pricing-value">₹{provider.pricing?.emergencyCharge || 150}</span>
                     </div>
                   </div>
                 </section>
